@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KOPINUSA — Simulasi DFA Siklus Pesanan E-Commerce</title>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-badge">DFA</div>
+      <div>
+        <h1>KOPINUSA — Simulasi Siklus Pesanan</h1>
+        <p class="subtitle">Implementasi Deterministic Finite Automata (TBO) pada Alur Transaksi E-Commerce</p>
+      </div>
+    </div>
+    <button id="btn-reset" class="btn-reset" type="button">Reset Simulasi</button>
+  </header>
+
+  <main class="container">
+    <!-- KOLOM KIRI: TOKO & KONTROL -->
+    <section class="panel store-panel">
+      <div class="panel-header">
+        <h2>1. Simulasi Transaksi Toko</h2>
+        <span class="badge-tuple">M = (Q, &Sigma;, &delta;, q0, F)</span>
+      </div>
+
+      <div class="guide-box" id="guide-box">
+        <strong>Langkah Saat Ini:</strong>
+        <span id="guide-text">Pilih kopi di bawah untuk memulai transaksi (Input simbol <code>a</code>).</span>
+      </div>
+
+      <div class="catalog-grid" id="catalog-grid"></div>
+
+      <div class="cart-summary">
+        <div class="cart-row">
+          <span>Item di Keranjang:</span>
+          <strong id="cart-items-label">Kosong (0 item)</strong>
+        </div>
+        <div class="cart-row">
+          <span>Total Pembayaran:</span>
+          <strong id="cart-total-label">Rp 0</strong>
+        </div>
+      </div>
+
+      <div class="actions-section">
+        <h3>Aksi Transaksi (Simbol Input &Sigma;)</h3>
+        <div class="action-buttons" id="action-buttons">
+          <button type="button" class="action-btn" data-symbol="c">
+            <span class="sym">c</span>
+            <span class="lbl">Checkout Pesanan</span>
+          </button>
+          <button type="button" class="action-btn" data-symbol="p">
+            <span class="sym">p</span>
+            <span class="lbl">Bayar Pesanan</span>
+          </button>
+          <button type="button" class="action-btn" data-symbol="s">
+            <span class="sym">s</span>
+            <span class="lbl">Kirim Paket</span>
+          </button>
+          <button type="button" class="action-btn" data-symbol="d">
+            <span class="sym">d</span>
+            <span class="lbl">Terima Pesanan</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="status-banner" id="status-banner" data-type="neutral">
+        <div class="status-title" id="status-title">State Awal: q0 (Keranjang Kosong)</div>
+        <p class="status-desc" id="status-desc">Menunggu pelanggan memilih produk (simbol a) untuk masuk ke state q1.</p>
+      </div>
+    </section>
+
+    <!-- KOLOM KANAN: VISUALISASI AUTOMATA -->
+    <section class="panel dfa-panel">
+      <div class="panel-header">
+        <h2>2. Diagram &amp; Tabel Transisi DFA</h2>
+        <span class="current-state-pill" id="current-state-pill">State Aktif: q0</span>
+      </div>
+
+      <!-- DIAGRAM SVG 6 STATE + Q_ERR -->
+      <div class="diagram-wrapper">
+        <svg id="dfa-diagram" viewBox="0 0 760 270" role="img" aria-label="Diagram State DFA Siklus Pesanan">
+          <defs>
+            <marker id="arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#78716C" />
+            </marker>
+            <marker id="arrow-active" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#C2410C" />
+            </marker>
+          </defs>
+
+          <!-- Panah Start -->
+          <line x1="12" y1="85" x2="46" y2="85" stroke="#1C1917" stroke-width="2" marker-end="url(#arrow)" />
+          <text x="12" y="75" class="svg-label">Start</text>
+
+          <!-- Garis Transisi Linear -->
+          <line id="edge-q0-q1" x1="104" y1="85" x2="162" y2="85" class="edge" marker-end="url(#arrow)" />
+          <text x="133" y="76" class="edge-label">a</text>
+
+          <line id="edge-q1-q2" x1="220" y1="85" x2="278" y2="85" class="edge" marker-end="url(#arrow)" />
+          <text x="249" y="76" class="edge-label">c</text>
+
+          <line id="edge-q2-q3" x1="336" y1="85" x2="394" y2="85" class="edge" marker-end="url(#arrow)" />
+          <text x="365" y="76" class="edge-label">p</text>
+
+          <line id="edge-q3-q4" x1="452" y1="85" x2="510" y2="85" class="edge" marker-end="url(#arrow)" />
+          <text x="481" y="76" class="edge-label">s</text>
+
+          <line id="edge-q4-q5" x1="568" y1="85" x2="626" y2="85" class="edge" marker-end="url(#arrow)" />
+          <text x="597" y="76" class="edge-label">d</text>
+
+          <!-- Self-loop a pada q1 -->
+          <path id="edge-q1-q1" d="M 178 60 C 170 22, 212 22, 204 60" fill="none" class="edge" marker-end="url(#arrow)" />
+          <text x="191" y="26" class="edge-label">a</text>
+
+          <!-- Garis putus-putus ke q_err -->
+          <path d="M 307 115 L 368 188" fill="none" stroke="#B91C1C" stroke-width="1.3" stroke-dasharray="4 4" marker-end="url(#arrow)" />
+          <text x="392" y="155" class="err-hint">Urutan input salah &rarr; q_err</text>
+
+          <!-- Node States -->
+          <g class="state-node active" id="node-q0" transform="translate(75,85)">
+            <circle r="28" class="node-circle" />
+            <text y="4" class="node-id">q0</text>
+            <text y="44" class="node-sub">Awal</text>
+          </g>
+
+          <g class="state-node" id="node-q1" transform="translate(191,85)">
+            <circle r="28" class="node-circle" />
+            <text y="4" class="node-id">q1</text>
+            <text y="44" class="node-sub">Keranjang</text>
+          </g>
+
+          <g class="state-node" id="node-q2" transform="translate(307,85)">
+            <circle r="28" class="node-circle" />
+            <text y="4" class="node-id">q2</text>
+            <text y="44" class="node-sub">Checkout</text>
+          </g>
+
+          <g class="state-node" id="node-q3" transform="translate(423,85)">
+            <circle r="28" class="node-circle" />
+            <text y="4" class="node-id">q3</text>
+            <text y="44" class="node-sub">Dibayar</text>
+          </g>
+
+          <g class="state-node" id="node-q4" transform="translate(539,85)">
+            <circle r="28" class="node-circle" />
+            <text y="4" class="node-id">q4</text>
+            <text y="44" class="node-sub">Dikirim</text>
+          </g>
+
+          <!-- Final State q5 (Lingkaran Ganda) -->
+          <g class="state-node final" id="node-q5" transform="translate(658,85)">
+            <circle r="30" class="node-circle" />
+            <circle r="24" class="node-inner-ring" />
+            <text y="4" class="node-id">q5</text>
+            <text y="46" class="node-sub">Selesai (F)</text>
+          </g>
+
+          <!-- Trap State q_err -->
+          <g class="state-node error" id="node-q_err" transform="translate(380,214)">
+            <circle r="26" class="node-circle" />
+            <text y="4" class="node-id">q_err</text>
+            <text y="41" class="node-sub">Ditolak</text>
+          </g>
+        </svg>
+      </div>
+
+      <!-- RIWAYAT STRING INPUT -->
+      <div class="tape-box">
+        <div class="tape-header">
+          <span>Untai Input Terbaca (w &isin; &Sigma;*):</span>
+          <span id="string-verdict" class="verdict-badge">PROSES</span>
+        </div>
+        <div class="tape-display" id="tape-display">&epsilon; (Belum ada input)</div>
+      </div>
+
+      <!-- TABEL FUNGSI TRANSISI -->
+      <div class="table-wrapper">
+        <h3>Tabel Fungsi Transisi &delta;(q, &sigma;)</h3>
+        <table class="transition-table">
+          <thead>
+            <tr>
+              <th>State</th>
+              <th>a (Tambah)</th>
+              <th>c (Checkout)</th>
+              <th>p (Bayar)</th>
+              <th>s (Kirim)</th>
+              <th>d (Terima)</th>
+            </tr>
+          </thead>
+          <tbody id="transition-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="js/stateMachine.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
